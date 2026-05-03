@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Language - LearnCode</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="navbar"></div>
+<div id="langHero"></div>
+
+<div class="lang-content">
+  <div>
+    <div id="lessonsList"></div>
+  </div>
+  <aside class="progress-sidebar">
+    <div class="sidebar-card" id="progressCard"></div>
+    <div class="sidebar-card" id="certCard"></div>
+  </aside>
+</div>
+
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+
+<script src="data.js"></script>
+<script src="main.js"></script>
+<script>
+  renderNavbar();
+  renderFooter();
+
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('lang');
+  const lang = LANGUAGES.find(l => l.slug === slug);
+
+  if (!lang) {
+    document.getElementById('langHero').innerHTML = '<div class="container" style="padding:40px"><h2>Language not found</h2><a href="languages.html">← Back to Languages</a></div>';
+  } else {
+    document.title = lang.name + ' - LearnCode';
+
+    document.getElementById('langHero').innerHTML = `
+      <div class="lang-hero">
+        <div class="lang-hero-inner">
+          <div class="lang-hero-icon">${lang.icon}</div>
+          <div class="lang-hero-info">
+            <h1>${lang.name} <span class="badge badge-${lang.level}" style="font-size:.7rem;vertical-align:middle">${lang.level.charAt(0).toUpperCase()+lang.level.slice(1)}</span></h1>
+            <p>${lang.description}</p>
+            <span style="font-size:.9rem;color:var(--text3)">📖 ${lang.lessons.length} Lessons</span>
+          </div>
+        </div>
+      </div>`;
+
+    function render() {
+      const prog = getLanguageProgress(slug);
+      const p = getProgress();
+      const certs = getCertificates();
+      const hasCert = certs.find(c => c.slug === slug);
+
+      // Progress sidebar
+      document.getElementById('progressCard').innerHTML = `
+        <div class="feature-icon" style="font-size:2rem;margin-bottom:8px">🏅</div>
+        <h3>Your Progress</h3>
+        ${prog.total > 0 ? `
+          <div class="progress-bar"><div class="progress-fill" style="width:${prog.percent}%"></div></div>
+          <p class="progress-text">${prog.completed} / ${prog.total} lessons completed (${prog.percent}%)</p>
+          ${prog.percent === 100 ? '<p style="color:var(--success);font-weight:700">🎉 Course Complete!</p>' : ''}
+        ` : '<p>Create an account to track progress</p>'}
+        ${!getCurrentUser() ? `
+          <a href="register.html" class="btn btn-primary btn-full" style="margin-top:8px">Sign Up for Free</a>
+          <a href="login.html" class="btn btn-outline btn-full" style="margin-top:8px">Log In</a>
+        ` : ''}`;
+
+      document.getElementById('certCard').innerHTML = hasCert ? `
+        <div style="font-size:2rem;margin-bottom:8px">🏆</div>
+        <h3>Certificate Earned!</h3>
+        <p style="color:var(--text2);font-size:.85rem">You completed ${lang.name}</p>
+        <a href="certificates.html" class="btn btn-primary btn-full" style="margin-top:8px">View Certificate</a>
+      ` : `
+        <div style="font-size:2rem;margin-bottom:8px">🎯</div>
+        <h3>Earn a Certificate</h3>
+        <p style="color:var(--text2);font-size:.85rem">Complete all ${lang.lessons.length} lessons to earn your certificate</p>`;
+
+      // Lessons list
+      const levels = ['beginner', 'intermediate', 'advanced'];
+      const lessonsByLevel = {};
+      lang.lessons.forEach(l => {
+        const lvl = l.level || lang.level;
+        if (!lessonsByLevel[lvl]) lessonsByLevel[lvl] = [];
+        lessonsByLevel[lvl].push(l);
+      });
+
+      // If no level property on lessons, put all under language level
+      const allLessonsFlat = lang.lessons;
+
+      let html = '';
+      let idx = 1;
+      allLessonsFlat.forEach(lesson => {
+        const done = isLessonCompleted(lesson.id);
+        html += `
+        <div class="lesson-item" onclick="location.href='lesson.html?id=${lesson.id}'">
+          <div class="lesson-num ${done ? 'done' : ''}" style="${done ? 'background:var(--success);color:#fff' : ''}">${done ? '✓' : idx}</div>
+          <div class="lesson-info">
+            <div class="lesson-title">${lesson.title}</div>
+            <div class="lesson-dur">⏱ ${lesson.duration} mins</div>
+          </div>
+          <span style="color:var(--primary);font-size:.85rem">→</span>
+        </div>`;
+        idx++;
+      });
+      document.getElementById('lessonsList').innerHTML = html;
+    }
+
+    render();
+  }
+</script>
+</body>
+</html>

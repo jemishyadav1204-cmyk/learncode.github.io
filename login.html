@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In - LearnCode</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="navbar"></div>
+
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="nav-logo" style="margin-bottom:auto">
+      <span class="logo-icon">&lt;/&gt;</span> LearnCode
+    </div>
+    <div>
+      <p class="quote">"This platform transformed how I approach programming. The structured lessons and hands-on examples made complex concepts suddenly click."</p>
+      <p class="quote-author">— Sofia Davis, Frontend Developer</p>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form">
+      <h2>Welcome back</h2>
+      <p>Enter your email to sign in to your account</p>
+      <div class="error-msg" id="errorMsg"></div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="name@example.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In</button>
+      <p class="form-link">Don't have an account? <a href="register.html">Sign up</a></p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="data.js"></script>
+<script src="main.js"></script>
+<script>
+  renderNavbar();
+
+  if (getCurrentUser()) location.href = 'dashboard.html';
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+  function doLogin() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const errEl = document.getElementById('errorMsg');
+    errEl.style.display = 'none';
+
+    if (!email || !password) {
+      errEl.textContent = 'Please fill in all fields.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const result = login(email, password);
+    if (result.error) {
+      errEl.textContent = result.error;
+      errEl.style.display = 'block';
+    } else {
+      showToast('Welcome back, ' + result.user.name + '! 👋', 'success');
+      setTimeout(() => location.href = 'dashboard.html', 800);
+    }
+  }
+</script>
+</body>
+</html>

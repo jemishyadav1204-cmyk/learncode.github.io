@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson - LearnCode</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body>
+<div id="navbar"></div>
+
+<div class="lesson-nav" id="lessonNav">
+  <button class="btn btn-outline btn-sm" id="prevBtn">← Prev</button>
+  <span class="lesson-nav-title" id="navTitle">Loading...</span>
+  <button class="btn btn-primary btn-sm" id="nextBtn">Next →</button>
+</div>
+
+<div class="lesson-viewer" id="lessonContent">
+  <div class="spinner"></div>
+</div>
+
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="data.js"></script>
+<script src="main.js"></script>
+<script>
+  renderNavbar();
+  renderFooter();
+
+  const params = new URLSearchParams(location.search);
+  const lessonId = parseInt(params.get('id'));
+
+  const result = getLessonById(lessonId);
+
+  if (!result) {
+    document.getElementById('lessonContent').innerHTML = '<p>Lesson not found. <a href="languages.html">Browse languages</a></p>';
+  } else {
+    const { lesson, language } = result;
+    const allLessons = language.lessons;
+    const currentIndex = allLessons.findIndex(l => l.id === lesson.id);
+    const prevLesson = allLessons[currentIndex - 1];
+    const nextLesson = allLessons[currentIndex + 1];
+
+    document.title = lesson.title + ' - LearnCode';
+
+    const navTitle = document.getElementById('navTitle');
+    navTitle.innerHTML = `<a href="language.html?lang=${language.slug}" style="color:var(--text3);text-decoration:none">${language.icon} ${language.name}</a> <span style="color:var(--text3)"> › </span> Lesson ${currentIndex + 1}`;
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    if (prevLesson) {
+      prevBtn.addEventListener('click', () => location.href = 'lesson.html?id=' + prevLesson.id);
+    } else {
+      prevBtn.style.opacity = '.4';
+      prevBtn.disabled = true;
+    }
+
+    if (nextLesson) {
+      nextBtn.addEventListener('click', () => location.href = 'lesson.html?id=' + nextLesson.id);
+    } else {
+      nextBtn.textContent = '✅ Done';
+      nextBtn.style.background = 'var(--success)';
+      nextBtn.addEventListener('click', () => location.href = 'language.html?lang=' + language.slug);
+    }
+
+    const done = isLessonCompleted(lesson.id);
+
+    document.getElementById('lessonContent').innerHTML = `
+      <div class="lesson-meta-bar">
+        <span class="badge badge-${language.level}">${(language.level||'').toUpperCase()}</span>
+        <span style="color:var(--text3);font-size:.85rem">⏱ ${lesson.duration} mins read</span>
+        <span style="color:var(--text3);font-size:.85rem">${language.icon} ${language.name}</span>
+      </div>
+
+      <h1>${lesson.title}</h1>
+
+      <div class="lesson-content">${lesson.content}</div>
+
+      <div class="code-section">
+        <h3>💻 Example Code</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang-tag">${lesson.lang || language.slug}</span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+          </div>
+          <pre><code class="language-${lesson.lang || language.slug}">${escapeHtml(lesson.code)}</code></pre>
+        </div>
+      </div>
+
+      ${lesson.explanation ? `
+      <div class="explanation-box">
+        <strong>💡 Key Takeaway:</strong><br>${lesson.explanation}
+      </div>` : ''}
+
+      <div class="complete-btn" style="margin-top:32px">
+        <button id="completeBtn" class="btn btn-primary btn-full" style="${done ? 'background:var(--success)' : ''}">
+          ${done ? '✅ Lesson Completed!' : '✔ Mark as Complete'}
+        </button>
+      </div>
+
+      ${nextLesson ? `
+      <div style="margin-top:16px;text-align:center">
+        <a href="lesson.html?id=${nextLesson.id}" class="btn btn-outline btn-full">Next: ${nextLesson.title} →</a>
+      </div>` : `
+      <div style="margin-top:16px;text-align:center">
+        <a href="language.html?lang=${language.slug}" class="btn btn-outline btn-full">← Back to ${language.name}</a>
+      </div>`}
+    `;
+
+    hljs.highlightAll();
+
+    document.getElementById('completeBtn').addEventListener('click', function() {
+      if (!getCurrentUser()) {
+        showToast('Please log in to track progress', '');
+        setTimeout(() => location.href = 'login.html', 1500);
+        return;
+      }
+      markLessonComplete(lesson.id, language.slug);
+      this.textContent = '✅ Lesson Completed!';
+      this.style.background = 'var(--success)';
+      showToast('Lesson marked as complete! 🎉', 'success');
+    });
+  }
+
+  function escapeHtml(text) {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>

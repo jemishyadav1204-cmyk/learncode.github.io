@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificates - LearnCode</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    @media print {
+      body > *:not(.print-area) { display: none !important; }
+      .print-area { display: block !important; }
+      .cert-print-page {
+        width: 100%; padding: 60px; text-align: center;
+        border: 8px double #4f46e5; border-radius: 16px;
+        font-family: Georgia, serif; page-break-after: always;
+      }
+      .cert-print-page h1 { font-size: 2rem; color: #4f46e5; }
+      .cert-print-page .big { font-size: 3rem; font-weight: 800; }
+    }
+    .print-area { display: none; }
+  </style>
+</head>
+<body>
+<div id="navbar" class="no-print"></div>
+
+<div class="certs-page no-print">
+  <div class="page-header">
+    <h1>🏆 Your Certificates</h1>
+    <p>Complete a full language course to earn a certificate</p>
+  </div>
+  <div id="certsContent"></div>
+</div>
+
+<div class="print-area" id="printArea"></div>
+
+<div id="footer" class="no-print"></div>
+<div id="toast" class="toast no-print"></div>
+
+<script src="data.js"></script>
+<script src="main.js"></script>
+<script>
+  renderNavbar();
+  renderFooter();
+
+  const user = getCurrentUser();
+  if (!user) {
+    document.getElementById('certsContent').innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🔒</div>
+        <h3>Please log in</h3>
+        <p>Log in to view your earned certificates.</p>
+        <a href="login.html" class="btn btn-primary" style="margin-top:16px">Log In</a>
+      </div>`;
+  } else {
+    const certs = getCertificates();
+
+    if (certs.length === 0) {
+      document.getElementById('certsContent').innerHTML = `
+        <div class="empty-state">
+          <div class="icon">🎓</div>
+          <h3>No certificates yet</h3>
+          <p>Complete all lessons in a language to earn your first certificate!</p>
+          <a href="languages.html" class="btn btn-primary" style="margin-top:16px">Start Learning →</a>
+        </div>`;
+    } else {
+      document.getElementById('certsContent').innerHTML = `
+        <div class="certs-grid">
+          ${certs.map(cert => `
+            <div class="cert-card">
+              <div class="cert-icon">${cert.icon}</div>
+              <h3>${cert.name} Certificate</h3>
+              <p>Issued to <strong>${user.name}</strong><br>
+              ${new Date(cert.issuedAt).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })}</p>
+              <button class="btn btn-primary btn-sm" onclick="printCert('${cert.slug}')">🖨️ Print Certificate</button>
+            </div>
+          `).join('')}
+        </div>`;
+
+      // Build print pages
+      document.getElementById('printArea').innerHTML = certs.map(cert => `
+        <div class="cert-print-page">
+          <p style="font-size:1.1rem;color:#888;margin-bottom:8px">CERTIFICATE OF COMPLETION</p>
+          <div style="font-size:3rem;margin:16px 0">${cert.icon}</div>
+          <h1 style="font-size:2rem;color:#4f46e5;margin-bottom:8px">${cert.name}</h1>
+          <p style="font-size:1.1rem;margin:20px 0">This certifies that</p>
+          <p class="big">${user.name}</p>
+          <p style="font-size:1.1rem;margin:16px 0">has successfully completed the</p>
+          <p style="font-size:1.5rem;font-weight:700;color:#4f46e5">${cert.name} Programming Course</p>
+          <p style="margin-top:24px;color:#888;font-size:.9rem">
+            Issued on ${new Date(cert.issuedAt).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })}
+          </p>
+          <div style="margin-top:40px;border-top:2px solid #4f46e5;padding-top:16px;color:#4f46e5;font-weight:700">
+            LearnCode — Your Personal Programming Learning Platform
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function printCert(slug) {
+    const pages = document.querySelectorAll('.cert-print-page');
+    pages.forEach(p => p.style.display = 'none');
+    const lang = LANGUAGES.find(l => l.slug === slug);
+    const certs = getCertificates();
+    const cert = certs.find(c => c.slug === slug);
+    if (cert) {
+      const targetPages = Array.from(pages);
+      const idx = getCertificates().findIndex(c => c.slug === slug);
+      if (targetPages[idx]) targetPages[idx].style.display = 'block';
+    }
+    window.print();
+    pages.forEach(p => p.style.display = 'block');
+  }
+</script>
+</body>
+</html>

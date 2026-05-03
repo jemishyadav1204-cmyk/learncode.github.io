@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - LearnCode</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="navbar"></div>
+
+<div class="dashboard" id="dashContent">
+  <div class="spinner"></div>
+</div>
+
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+
+<script src="data.js"></script>
+<script src="main.js"></script>
+<script>
+  renderNavbar();
+  renderFooter();
+
+  const user = getCurrentUser();
+  if (!user) {
+    document.getElementById('dashContent').innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🔒</div>
+        <h3>Please log in</h3>
+        <p>You need to be logged in to view your dashboard.</p>
+        <div style="display:flex;gap:12px;justify-content:center;margin-top:20px">
+          <a href="login.html" class="btn btn-primary">Log In</a>
+          <a href="register.html" class="btn btn-outline">Sign Up</a>
+        </div>
+      </div>`;
+  } else {
+    const prog = getProgress();
+    const completedLessons = Object.keys(prog).length;
+    const langProgress = LANGUAGES.map(l => ({ ...l, prog: getLanguageProgress(l.slug) }));
+    const startedLangs = langProgress.filter(l => l.prog.completed > 0);
+    const completedLangs = langProgress.filter(l => l.prog.percent === 100);
+    const certs = getCertificates();
+
+    document.getElementById('dashContent').innerHTML = `
+      <h1>Welcome back, ${user.name}! 👋</h1>
+      <p class="subtitle">Here's your learning progress overview</p>
+
+      <div class="stats-cards">
+        <div class="stat-card">
+          <div class="stat-card-icon">📖</div>
+          <div class="stat-card-num">${completedLessons}</div>
+          <div class="stat-card-label">Lessons Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">🌐</div>
+          <div class="stat-card-num">${startedLangs.length}</div>
+          <div class="stat-card-label">Languages Started</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">✅</div>
+          <div class="stat-card-num">${completedLangs.length}</div>
+          <div class="stat-card-label">Courses Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">🏆</div>
+          <div class="stat-card-num">${certs.length}</div>
+          <div class="stat-card-label">Certificates Earned</div>
+        </div>
+      </div>
+
+      <h2 style="margin-bottom:20px">Your Progress</h2>
+      ${startedLangs.length === 0 ? `
+        <div class="empty-state">
+          <div class="icon">🚀</div>
+          <h3>Start your learning journey!</h3>
+          <p>You haven't started any courses yet. Pick a language and begin!</p>
+          <a href="languages.html" class="btn btn-primary" style="margin-top:16px">Browse Languages →</a>
+        </div>
+      ` : `
+        <div class="progress-list">
+          ${langProgress.filter(l => l.prog.total > 0).map(l => `
+            <div class="progress-item" onclick="location.href='language.html?lang=${l.slug}'" style="cursor:pointer">
+              <div class="prog-icon">${l.icon}</div>
+              <div class="prog-info">
+                <h4>${l.name} <span class="badge badge-${l.level}" style="font-size:.72rem">${l.level}</span></h4>
+                <div class="prog-bar-wrap">
+                  <div class="prog-bar"><div class="prog-bar-fill" style="width:${l.prog.percent}%"></div></div>
+                  <span class="prog-pct">${l.prog.percent}%</span>
+                </div>
+                <div style="font-size:.8rem;color:var(--text3)">${l.prog.completed} / ${l.prog.total} lessons</div>
+              </div>
+              ${l.prog.percent === 100 ? '<span style="font-size:1.5rem">🏆</span>' : ''}
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:24px">
+          <a href="languages.html" class="btn btn-outline">Browse More Languages →</a>
+        </div>
+      `}
+
+      ${certs.length > 0 ? `
+        <h2 style="margin:40px 0 20px">🏆 Your Certificates</h2>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          ${certs.map(c => `
+            <div class="lang-card" style="max-width:240px" onclick="location.href='certificates.html'">
+              <div style="font-size:2rem;margin-bottom:8px">${c.icon}</div>
+              <div style="font-weight:700">${c.name}</div>
+              <div style="font-size:.8rem;color:var(--text3);margin-top:4px">Completed ✅</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    `;
+  }
+</script>
+</body>
+</html>

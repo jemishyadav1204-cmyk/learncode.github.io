@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnCode</title>
+  <link rel="stylesheet" href="style.css">
+
+<link style="border-radius: 20px;" rel="apple-touch-icon" sizes="180x180" href="a99afd74-eeea-4031-a439-9338cec2f228.jfif">
+
+<link style="border-radius: 20px;" rel="icon" type="image/png" size="32x32" href="a99afd74-eeea-4031-a439-9338cec2f228.jfif">
+    
+<link style="border-radius: 20px;" rel="icon" type="image/png" size="16x16" href="a99afd74-eeea-4031-a439-9338cec2f228.jfif">
+
+<link style="border-radius: 20px;" rel="manifest" href="a99afd74-eeea-4031-a439-9338cec2f228.jfif">
+
+
+
+</head>
+<body>
+<div id="navbar"></div>
+
+<section class="hero">
+  <div class="hero-badge">🚀 The modern way to master coding</div>
+  <h1>Master programming with<br><span>interactive lessons.</span></h1>
+  <p>Learn Python, JavaScript, HTML & CSS, and more through hands-on examples, clear explanations, and a guided curriculum.</p>
+  <div class="hero-btns">
+    <a href="languages.html" class="btn btn-primary">Start Learning Now →</a>
+    <a href="register.html" class="btn btn-outline">Create Free Account</a>
+  </div>
+</section>
+
+<section class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-num">9</div><div class="stat-label">Languages</div></div>
+    <div class="stat"><div class="stat-num">100+</div><div class="stat-label">Lessons</div></div>
+    <div class="stat"><div class="stat-num">Free</div><div class="stat-label">Forever</div></div>
+    <div class="stat"><div class="stat-num">🏆</div><div class="stat-label">Certificates</div></div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="section-title">
+    <h2>Everything you need to learn programming</h2>
+    <p>A complete learning platform right in your browser</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📚</div>
+      <h3>Structured Curriculum</h3>
+      <p>Beginner to advanced lessons organized logically so you always know what to learn next.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💻</div>
+      <h3>Real Code Examples</h3>
+      <p>Every lesson includes working code examples with syntax highlighting you can copy instantly.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Progress Tracking</h3>
+      <p>Track your learning progress across all languages and see how far you've come.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏆</div>
+      <h3>Earn Certificates</h3>
+      <p>Complete a language course and earn a printable certificate to showcase your skills.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌙</div>
+      <h3>Dark Mode</h3>
+      <p>Easy on your eyes with a beautiful dark mode. Toggle anytime with one click.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📱</div>
+      <h3>Works Everywhere</h3>
+      <p>Fully responsive design — learn on your phone, tablet, or desktop, anywhere.</p>
+    </div>
+  </div>
+</section>
+
+<section class="languages-section">
+  <div class="container">
+    <div class="section-title">
+      <h2>Featured Languages</h2>
+      <p>Start with any language that interests you</p>
+    </div>
+    <div class="lang-grid" id="featuredLangs"></div>
+    <div style="text-align:center;margin-top:32px">
+      <a href="languages.html" class="btn btn-primary">View All Languages →</a>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+
+<script src="data.js"></script>
+<script src="main.js"></script>
+<script>
+  renderNavbar();
+  renderFooter();
+
+  const featured = LANGUAGES.slice(0, 4);
+  document.getElementById('featuredLangs').innerHTML = featured.map(lang => `
+    <div class="lang-card" onclick="location.href='language.html?lang=${lang.slug}'">
+      <div class="lang-card-top">
+        <div class="lang-icon">${lang.icon}</div>
+        <div>
+          <div class="lang-name">${lang.name}</div>
+          <span class="badge badge-${lang.level}">${lang.level.charAt(0).toUpperCase()+lang.level.slice(1)}</span>
+        </div>
+      </div>
+      <p>${lang.description}</p>
+      <div class="lang-meta">
+        <span>📖 ${lang.lessons.length} Lessons</span>
+        <span class="start-link">Start Learning →</span>
+      </div>
+    </div>
+  `).join('');
+</script>
+</body>
+</html>
